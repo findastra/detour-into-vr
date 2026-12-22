@@ -67,7 +67,7 @@ Scene `DETOUR Live` (create sources in this order, and position with Edit Transf
 2. **DETOUR Twitch** (Browser Source): URL `https://player.twitch.tv/?channel=detourvr&parent=twitch.tv&muted=false&autoplay=true`, Width 1080, Height 608, Position 0,0. Tick "Control audio via OBS".
    - If the embed refuses to load (shows a "parent" error), use the fallback: open `https://www.twitch.tv/popout/detourvr/player` in Chrome/Edge in its own window, add a **Window Capture** of that window, crop to the video, size 1080×608.
    - Twitch will show its own ads at the start. Astra can't skip these without Twitch Turbo or a sub to detourvr.
-3. **VRChat (main PC)** (Media Source): untick *Local File*. Input `srt://0.0.0.0:9000?mode=listener&latency=200000`, Input Format `mpegts`, tick "Restart playback when source becomes active", untick "Close file when inactive". Size 1080×608 at 0,704. The main PC sends to this (Step 4).
+3. **VRChat (main PC)** (Media Source): untick *Local File*. Input `srt://0.0.0.0:<PORT>?mode=listener&latency=200000`, Input Format `mpegts`, tick "Restart playback when source becomes active", untick "Close file when inactive". Size 1080×608 at 0,704. The main PC sends to this (Step 4).
 4. **IRL Cam** (Video Capture Device): Astra's webcam or phone-as-webcam. Ask Astra which one. Size 1080×608 at 0,1312, cropped and framed to match the VRChat panel (see "lined up" above). If the camera is 4:3, crop top/bottom to 16:9 before scaling.
 
 Lock every source once it's placed (padlock icon) so a stray click can't move it.
@@ -86,11 +86,11 @@ Peak the mix around −10 dB and test with Astra talking over a loud drop. Expec
 
 No plugins needed; both PCs have OBS. **Ethernet on both machines is strongly preferred.**
 
-1. Get the laptop's LAN IP: `ipconfig` → IPv4 (e.g. `192.168.1.xx`). The main PC is `192.168.1.70`.
+1. Get the laptop's LAN IP: `ipconfig` → IPv4 (e.g. `192.168.1.xx`). The main PC's own address isn't needed: it calls the laptop. For `<PORT>`, pick one free port above 1024 and use the same number here and in the laptop's **VRChat (main PC)** media source.
 2. On the laptop, allow OBS through Windows Firewall on private networks when it prompts. Astra clicks Allow; don't change firewall rules yourself.
 3. Send Astra the following for the **main PC** OBS (Astra can also ask Claude on the main PC to do it):
    - New profile `To Laptop`, Video Base/Output **1920×1080**, 30 fps.
-   - Settings → Stream → Service Custom, Server `srt://<LAPTOP-IP>:9000?mode=caller&latency=200000`, Stream key blank.
+   - Settings → Stream → Service Custom, Server `srt://<LAPTOP-IP>:<PORT>?mode=caller&latency=200000`, Stream key blank.
    - Output: encoder **AMD HW H.264 (AMF)**, CBR **10000 Kbps**, keyframe 2 s. Audio AAC 160.
    - Source: **Game Capture** or **Window Capture** of VRChat + **Desktop Audio** (VRChat world music) + **Mic**.
    - In VRChat: open the Camera, switch to **Stream** mode, and place it facing Astra's avatar (anchored to the world, or the drone). The VRChat desktop window then shows that camera view, which is what OBS captures.
